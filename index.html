@@ -286,6 +286,37 @@
         setLoading(false);
       }
     }
+    function showImage(data) {
+  if (data.error) { alert("Lỗi server: " + data.error); return; }
+  const img = document.getElementById("captchaImg");
+  img.src = data.image;
+  img.style.display = "block";
+  document.getElementById("captchaPlaceholder").style.display = "none";
+}
+
+async function callApi(path, method = "GET", body = null) {
+  setLoading(true);
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers: HEADERS,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    showImage(await res.json());
+  } catch (e) {
+    alert("Không kết nối được server (kiểm tra Flask còn chạy và ngrok đúng URL/port 5000): " + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+const creds = () => ({
+  username: document.getElementById("username").value,
+  password: document.getElementById("password").value
+});
+
+function submitLogin() { callApi("/submit-login", "POST", creds()); }
+function repeatLogin() { callApi("/repeat-login", "POST", creds()); }
   </script>
 </body>
 
